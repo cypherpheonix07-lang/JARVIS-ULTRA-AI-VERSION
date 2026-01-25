@@ -1,0 +1,17 @@
+fastapi>=0.95
+uvicorn[standard]>=0.22
+sounddevice>=0.4.6
+soundfile>=0.12.1
+numpy>=1.24
+python_speech_features>=0.6
+pydantic>=1.10
+python-multipart
+aiofiles
+pytest
+pytest-asyncio
+pyttsx3
+pywin32
+mediapipe
+requests
+scipy
+resampy

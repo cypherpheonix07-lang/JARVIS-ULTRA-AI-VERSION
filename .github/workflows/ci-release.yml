@@ -1,0 +1,65 @@
+name: CI & Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: |
+          python -m pip install -r packages/core/requirements.txt
+          python -m pip install pytest pytest-asyncio pywin32 pyttsx3 mediapipe opencv-python
+      - name: Run Tests
+        run: pytest packages/core/tests
+
+  build-electron:
+    runs-on: windows-latest
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - name: Install PNPM
+        run: npm i -g pnpm
+      - name: Build and Package UI
+        run: |
+          cd packages/ui
+          pnpm install
+          pnpm run build
+      - name: Upload Installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultrajarvis-installer
+          path: packages/ui/dist-package/*.exe
+
+  release:
+    runs-on: windows-latest
+    needs: build-electron
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ultrajarvis-installer
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            *.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

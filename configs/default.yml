@@ -1,0 +1,27 @@
+app:
+  name: UltraJarvis
+  version: 0.1.0
+  offline_first: true
+audio:
+  device: default
+  sample_rate: 16000
+  frame_ms: 30
+wake:
+  wakeword: "jarvis"
+  wakeword_threshold: 0.60      # template/NN confidence threshold
+asr:
+  backend: local_whisper
+  model_path: ./models/asr/whisper-base.bin
+tts:
+  backend: local_tts
+  voice: "default"
+llm:
+  backend: local
+  model_path: ./models/llm/ggml-model-q4.bin
+plugins:
+  allow_remote_plugins: false
+security:
+  storage_encryption: true
+  encryption_method: AES-GCM
+privacy:
+  telemetry: false

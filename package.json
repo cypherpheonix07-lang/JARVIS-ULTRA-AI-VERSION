@@ -1,0 +1,17 @@
+{
+  "name": "ultra-jarvis-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "bash scripts/run_local.sh",
+    "build": "pnpm --filter ultrajarvis-ui run build",
+    "bootstrap": "bash scripts/bootstrap.sh",
+    "install-task": "powershell -ExecutionPolicy Bypass -File scripts/install_task_scheduler.ps1",
+    "install-hud": "powershell -ExecutionPolicy Bypass -File scripts/install_hud_startup.ps1",
+    "uninstall": "powershell -ExecutionPolicy Bypass -File scripts/uninstall_startup_and_task.ps1",
+    "test": "pytest packages/core/tests"
+  },
+  "workspaces": [
+    "packages/*"
+  ]
+}

@@ -1,0 +1,22 @@
+# models & large data
+/models/
+/data/
+/*.sqlite
+*.log
+.vscode/
+.vscode/*
+.venv/
+.env
+.DS_Store
+node_modules/
+packages/ui/dist/
+packages/ui/node_modules/
+
+# Local Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS Specific
+Thumbs.db
+desktop.ini

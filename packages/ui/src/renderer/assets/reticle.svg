@@ -1,0 +1,22 @@
+<!-- reticle.svg: animated circular reticle -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#00ffd5"/>
+      <stop offset="1" stop-color="#00a3ff"/>
+    </linearGradient>
+  </defs>
+  <g fill="none">
+    <circle cx="100" cy="100" r="72" stroke="url(#g)" stroke-width="2" opacity="0.25"/>
+    <circle cx="100" cy="100" r="92" stroke="url(#g)" stroke-width="1" opacity="0.06" />
+    <g transform="translate(100,100)" >
+      <g id="spin" >
+        <circle r="70" stroke="url(#g)" stroke-width="1.5" stroke-dasharray="6 12" opacity="0.65"/>
+      </g>
+    </g>
+  </g>
+  <style>
+    #spin { transform-origin: center; animation: spin 12s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg);} }
+  </style>
+</svg>
