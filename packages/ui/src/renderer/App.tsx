@@ -3,6 +3,7 @@ import RecentWorksPanel from './components/RecentWorksPanel'
 import GestureVisualizer from './components/GestureVisualizer'
 import PrivacyDashboard from './components/PrivacyDashboard'
 import IronHud from './components/IronHud'
+import ChatPanel from './components/ChatPanel'
 import { useJarvisSocket } from './hooks/useJarvisSocket'
 
 type EventMsg = { [k: string]: any }
@@ -23,6 +24,7 @@ export default function App() {
       <main className="hud-overlay">
         <div className="side-panels left-panels">
           <RecentWorksPanel />
+          <ChatPanel />
           <div className="console-panel mini-console">
             <div className="event-list">
               {events.slice(0, 5).map((e, i) => (

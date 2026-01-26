@@ -2,6 +2,7 @@
   "name": "ultra-jarvis-root",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@8.0.0",
   "scripts": {
     "dev": "bash scripts/run_local.sh",
     "build": "pnpm --filter ultrajarvis-ui run build",

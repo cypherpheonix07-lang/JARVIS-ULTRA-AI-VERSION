@@ -8,7 +8,9 @@ import yaml
 from pathlib import Path
 from typing import Any, Dict
 
-DEFAULT_CONFIG_PATH = Path(__file__).parent.parent.parent.parent.parent.parent / "configs" / "default.yml"
+from jarvis_core.utils.paths import REPO_ROOT
+
+DEFAULT_CONFIG_PATH = REPO_ROOT / "configs" / "default.yml"
 
 class Config:
     _instance = None

@@ -16,7 +16,10 @@ tts:
   backend: local_tts
   voice: "default"
 llm:
-  backend: local
+  backend: openrouter
+  provider: openrouter
+  api_key: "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"
+  model: "google/gemini-2.0-flash-001"
   model_path: ./models/llm/ggml-model-q4.bin
 plugins:
   allow_remote_plugins: false

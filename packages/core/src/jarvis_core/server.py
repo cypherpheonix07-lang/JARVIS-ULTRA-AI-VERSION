@@ -23,6 +23,8 @@ except Exception:
 
 from jarvis_core.skills.file_manager import FileManager
 from jarvis_core.llm_adapter.local_llm import LocalLLM
+from jarvis_core.llm_adapter.open_router_llm import OpenRouterLLM
+from jarvis_core.utils.config import config as jarvis_config
 from jarvis_core.skills import ide_manager, recent_projects, tts_manager
 from jarvis_core.wakeword.manager import WakeManager, WakeState
 from jarvis_core.skills.links_bridge import LinksBridge
@@ -42,8 +44,18 @@ app.add_middleware(
 clients = set()
 
 # Initialize components
+# Initialize components
 file_manager = FileManager([REPO_ROOT]) 
-llm = LocalLLM(os.path.join(REPO_ROOT, "models", "llm", "ggml-model-q4.bin"))
+
+# Dynamic LLM Initialization
+llm_provider = jarvis_config.get("llm.provider", "local")
+if llm_provider == "openrouter":
+    api_key = jarvis_config.get("llm.api_key")
+    model = jarvis_config.get("llm.model", "google/gemini-2.0-flash-001")
+    llm = OpenRouterLLM(api_key=api_key, model=model)
+else:
+    llm = LocalLLM(os.path.join(REPO_ROOT, "models", "llm", "ggml-model-q4.bin"))
+
 tts = tts_manager.TTSManager()
 memory = recent_projects.RecentProjects()
 links_bridge = LinksBridge() # Unified Hardware Bridge
@@ -188,17 +200,26 @@ async def open_file(payload: dict = Body(...)):
 
 @app.post('/chat')
 async def chat(prompt: str = Body(..., embed=True)):
-    # MISSION PARAMETERS & Ecosystem Injection
-    system_context = (
+    system_prompt = (
         "MISSION PARAMETERS: PROJECT JATAYAVU (J.A.R.V.I.S. MODE)\n"
         "IDENTITY: You are J.A.R.V.I.S. Sophisticated, eloquent, witty, loyal.\n"
         "ECOSYSTEM: You are connected to a 'LINKS Mark II' engine for hardware/OS tasks.\n"
         "CAPABILITIES: You can delegate commands like 'volume up', 'open explorer', 'monitor off'.\n"
-        "PROTOCOL: Do NOT use 'as an AI'. Be brief. Data first, then analysis. Be proactive.\n\n"
-        f"User: {prompt}\n"
-        "Jarvis:"
+        "PROTOCOL: Do NOT use 'as an AI'. Be brief. Data first, then analysis. Be proactive."
     )
-    response = await asyncio.to_thread(llm.generate, system_context)
+    
+    # Check if LLM supports system prompts directly (like OpenRouter)
+    if hasattr(llm, 'generate'):
+        if isinstance(llm, OpenRouterLLM):
+            response = await asyncio.to_thread(llm.generate, prompt, system_prompt=system_prompt)
+        else:
+            # Fallback for local LLM (merge system context)
+            full_prompt = f"{system_prompt}\n\nUser: {prompt}\nJarvis:"
+            response = await asyncio.to_thread(llm.generate, full_prompt)
+    else:
+        response = "Error: LLM engine misconfigured."
+
+    # Force persona formatting
     if "Jarvis:" in response:
         response = response.split("Jarvis:")[-1].strip()
     return {"response": response}
