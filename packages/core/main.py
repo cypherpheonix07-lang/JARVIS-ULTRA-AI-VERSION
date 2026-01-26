@@ -19,8 +19,10 @@ try:
     from jarvis_core.skills.tts_manager import TTSManager
     from jarvis_core.skills.recent_projects import RecentProjects
     from jarvis_core.multimodal.gesture_listener import GestureListener
-except Exception:
-    import importlib
+    from jarvis_core.skills.links_bridge import LinksBridge
+    from jarvis_core.utils.paths import REPO_ROOT
+except ImportError:
+    import sys
     sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), 'src')))
     from jarvis_core.wake.clap_detector import ClapDetector
     from jarvis_core.wake.wakeword_spotter import WakewordSpotter
@@ -28,16 +30,14 @@ except Exception:
     from jarvis_core.skills.tts_manager import TTSManager
     from jarvis_core.skills.recent_projects import RecentProjects
     from jarvis_core.multimodal.gesture_listener import GestureListener
-
-import sounddevice as sd
+    from jarvis_core.skills.links_bridge import LinksBridge
+    from jarvis_core.utils.paths import REPO_ROOT
 from scipy.io.wavfile import write
 import requests
 
 SAMPLE_RATE = 16000
 WAKE_WINDOW = 8.0
 WAKE_PHRASES = ["daddy's home", "jarvis wake up"]
-# Recompute repo root relative to this file
-REPO_ROOT = Path(__file__).resolve().parents[0] # main.py is in packages/core/
 WAKE_TEMPLATE = REPO_ROOT / 'data' / 'wake_templates' / 'daddys_home.wav'
 BACKEND_URL = "http://127.0.0.1:8000"
 
@@ -45,6 +45,7 @@ BACKEND_URL = "http://127.0.0.1:8000"
 tts = TTSManager()
 recent = RecentProjects()
 whisper = WhisperEngine()
+links = LinksBridge()
 clap_events = queue.Queue()
 gesture_q = queue.Queue()
 
@@ -162,6 +163,13 @@ def main_loop():
                     if 'open' in cmdtxt and ('code' in cmdtxt or 'vscode' in cmdtxt):
                         tts.speak('Accessing the codebase.')
                         subprocess.Popen(['code'], shell=True)
+                    elif 'volume' in cmdtxt:
+                        if 'up' in cmdtxt:
+                            links.execute_command('volume_up')
+                            tts.speak('Volume increased, sir.')
+                        elif 'down' in cmdtxt:
+                            links.execute_command('volume_down')
+                            tts.speak('Volume decreased, sir.')
                     elif 'status' in cmdtxt or 'system' in cmdtxt:
                         tts.speak('All systems are operational and performing within designated parameters.')
                     else:

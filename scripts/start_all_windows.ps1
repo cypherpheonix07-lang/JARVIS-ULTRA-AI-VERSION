@@ -19,13 +19,13 @@ $env:PYTHONPATH = Join-Path $root 'packages\core\src'
 
 # Start backend (uvicorn) in a separate window
 Write-Host "Starting backend (uvicorn) in a new window..."
-Start-Process -FilePath 'python' -ArgumentList '-m uvicorn jarvis_core.server:app --host 127.0.0.1 --port 8000' -WorkingDirectory (Join-Path $root 'packages\core\src') -WindowStyle Minimized
+Start-Process -FilePath "$root\.venv\Scripts\python.exe" -ArgumentList "-m uvicorn jarvis_core.server:app --host 127.0.0.1 --port 8000" -WorkingDirectory (Join-Path $root 'packages\core\src') -WindowStyle Minimized
 
 Start-Sleep -Seconds 2
 
 # Start main.py in a separate window
 Write-Host "Starting Jarvis core (main.py) in a new window..."
-Start-Process -FilePath 'python' -ArgumentList 'packages\core\main.py' -WindowStyle Normal
+Start-Process -FilePath "$root\.venv\Scripts\python.exe" -ArgumentList "packages\core\main.py" -WindowStyle Normal
 
 # Start UI dev if no packaged exe
 $exe = Get-ChildItem -Path (Join-Path $root 'packages\ui\dist') -Filter *.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1

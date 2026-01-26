@@ -1,0 +1,42 @@
+{
+  "grammars": [
+    {
+      "name": "Default Grammar",
+      "status": "Enabled",
+      "commands": [
+        "Hello", "Goodbye", "Close Jarvis", "jarvis", "stop talking", "whats my name",
+        "whats your name", "what day is it", "what is the date", "what is the weather like",
+        "what time is it", "turn volume up", "volume up", "turn volume down", "volume down",
+        "mute volume", "mute speakers", "unmute volume", "unmute speakers", "make new folder",
+        "rename folder", "show my desktop", "play music", "pause music", "stop music"
+      ]
+    },
+    {
+      "name": "Shell Grammar",
+      "status": "Enabled",
+      "commands": [
+        "open windows explorer", "open windows directory", "open control panel",
+        "show windows sound playback devices", "open add or remove programs",
+        "set date and time", "open screen saver settings", "open system properties",
+        "open c drive"
+      ]
+    },
+    {
+      "name": "Web Grammar",
+      "status": "Enabled",
+      "commands": [
+        "open google", "open bing", "show weather from plugin"
+      ]
+    },
+    {
+      "name": "Keyboard Grammar",
+      "status": "Enabled",
+      "commands": [
+        "copy this please", "cut this please", "paste it here", "open start menu",
+        "undo last command", "bold this text", "underline this text", "italicize this text",
+        "select all please", "refresh this please", "scroll up please", "scroll down please"
+      ]
+    }
+  ],
+  "mission_notes": "J.A.R.V.I.S. can delegate any of these native OS/Hardware commands to the local LINKS instance via the bridge."
+}

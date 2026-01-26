@@ -8,15 +8,8 @@ from typing import List
 # configure your local data paths here
 ROOT = Path(__file__).resolve().parents[3]  # points to packages/core/src/
 # Adjusting ROOT because Path(__file__) is in jarvis_core/privacy.py
-# File: packages/core/src/jarvis_core/privacy.py
-# resolve().parents[0] -> jarvis_core
-# resolve().parents[1] -> src
-# resolve().parents[2] -> core
-# resolve().parents[3] -> packages
-# We want ROOT to be the project root for consistency with the bundle's logic.
-REPO_ROOT = Path(__file__).resolve().parents[4] 
+from jarvis_core.utils.paths import REPO_ROOT, DATA_DIR
 
-DATA_DIR = REPO_ROOT / 'data'
 EMBEDDINGS_DB = DATA_DIR / 'embeddings.db'
 LOGS_DIR = DATA_DIR / 'logs'
 USER_PREFS = DATA_DIR / 'user_prefs.json'

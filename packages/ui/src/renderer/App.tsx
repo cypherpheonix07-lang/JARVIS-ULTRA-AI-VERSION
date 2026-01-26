@@ -20,40 +20,25 @@ export default function App() {
   return (
     <div className="container">
       <IronHud />
-      <header>
-        <h1>UltraJarvis</h1>
-        <div className={`status ${connected ? 'status-online' : 'status-offline'}`}>
-          {connected ? 'SYSTEM ACTIVE' : 'SYSTEM OFFLINE'}
-        </div>
-      </header>
-      
-      <main>
-        <div className="console-panel">
-          <h3>Voice Console</h3>
-          <div className="event-list">
-            {events.length === 0 ? (
-              <p className="placeholder">Waiting for events...</p>
-            ) : (
-              events.map((e, i) => (
-                <div key={i} className="event-item">
-                  <span className="event-ts">{new Date(e.timestamp * 1000 || Date.now()).toLocaleTimeString()}</span>
-                  <pre>{JSON.stringify(e, null, 2)}</pre>
+      <main className="hud-overlay">
+        <div className="side-panels left-panels">
+          <RecentWorksPanel />
+          <div className="console-panel mini-console">
+            <div className="event-list">
+              {events.slice(0, 5).map((e, i) => (
+                <div key={i} className="event-item minimal">
+                  <pre>{JSON.stringify(e, null, 1)}</pre>
                 </div>
-              ))
-            )}
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="side-panels">
-          <RecentWorksPanel />
+        <div className="side-panels right-panels">
           <GestureVisualizer />
           <PrivacyDashboard />
         </div>
       </main>
-
-      <footer>
-        <p>Local-First AI Assistant &bull; v0.2.0 (Advanced)</p>
-      </footer>
     </div>
   )
 }

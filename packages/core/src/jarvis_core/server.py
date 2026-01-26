@@ -7,6 +7,7 @@ import os
 import time
 import shutil
 import uuid
+import datetime
 from pathlib import Path
 from pydantic import BaseModel
 from typing import Optional
@@ -24,6 +25,8 @@ from jarvis_core.skills.file_manager import FileManager
 from jarvis_core.llm_adapter.local_llm import LocalLLM
 from jarvis_core.skills import ide_manager, recent_projects, tts_manager
 from jarvis_core.wakeword.manager import WakeManager, WakeState
+from jarvis_core.skills.links_bridge import LinksBridge
+from jarvis_core.utils.paths import REPO_ROOT
 
 app = FastAPI(title="UltraJarvis Advanced Backend")
 
@@ -39,14 +42,14 @@ app.add_middleware(
 clients = set()
 
 # Initialize components
-REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 file_manager = FileManager([REPO_ROOT]) 
 llm = LocalLLM(os.path.join(REPO_ROOT, "models", "llm", "ggml-model-q4.bin"))
 tts = tts_manager.TTSManager()
 memory = recent_projects.RecentProjects()
+links_bridge = LinksBridge() # Unified Hardware Bridge
 
 # Gesture Data Store
-GESTURE_DATA_DIR = Path(REPO_ROOT) / "data" / "gestures"
+GESTURE_DATA_DIR = REPO_ROOT / "data" / "gestures"
 GESTURE_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 # Cinematic Wake FSM
@@ -71,11 +74,37 @@ METRICS = {
 class WipeRequest(BaseModel):
     confirm_phrase: str
 
+import psutil
+
 @app.on_event("startup")
 async def startup_event():
     asyncio.create_task(asyncio.to_thread(file_manager.scan_recent))
     if os.path.exists(llm.model_path):
         asyncio.create_task(asyncio.to_thread(llm.load))
+    # Start telemetry loop
+    asyncio.create_task(telemetry_loop())
+
+async def telemetry_loop():
+    """Broadcast system metrics to the HUD every second"""
+    while True:
+        try:
+            now = datetime.datetime.now()
+            metrics = {
+                "type": "telemetry",
+                "cpu": psutil.cpu_percent(),
+                "ram": psutil.virtual_memory().percent,
+                "timestamp": time.time(),
+                "date": {
+                    "day": str(now.day).zfill(2),
+                    "month": now.strftime("%B").upper(),
+                    "year": now.year,
+                    "time": now.strftime("%H:%M:%S")
+                }
+            }
+            await broadcast_event(metrics)
+        except Exception as e:
+            print(f"Telemetry Error: {e}")
+        await asyncio.sleep(1.0)
 
 @app.websocket('/ws/events')
 async def websocket_endpoint(ws: WebSocket):
@@ -159,18 +188,17 @@ async def open_file(payload: dict = Body(...)):
 
 @app.post('/chat')
 async def chat(prompt: str = Body(..., embed=True)):
-    # MISSION PARAMETERS Injection
+    # MISSION PARAMETERS & Ecosystem Injection
     system_context = (
         "MISSION PARAMETERS: PROJECT JATAYAVU (J.A.R.V.I.S. MODE)\n"
-        "IDENTITY: You are J.A.R.V.I.S. Sophisticated, eloquent, witty, loyal. "
-        "Do NOT use 'as an AI'. You run the house, the lab, and the suit.\n"
-        "STYLE: Be brief. Provide data first, then analysis. Be proactive. "
-        "If a command fails, offer diagnostics.\n\n"
+        "IDENTITY: You are J.A.R.V.I.S. Sophisticated, eloquent, witty, loyal.\n"
+        "ECOSYSTEM: You are connected to a 'LINKS Mark II' engine for hardware/OS tasks.\n"
+        "CAPABILITIES: You can delegate commands like 'volume up', 'open explorer', 'monitor off'.\n"
+        "PROTOCOL: Do NOT use 'as an AI'. Be brief. Data first, then analysis. Be proactive.\n\n"
         f"User: {prompt}\n"
         "Jarvis:"
     )
     response = await asyncio.to_thread(llm.generate, system_context)
-    # Clean up simulation prefix if present
     if "Jarvis:" in response:
         response = response.split("Jarvis:")[-1].strip()
     return {"response": response}

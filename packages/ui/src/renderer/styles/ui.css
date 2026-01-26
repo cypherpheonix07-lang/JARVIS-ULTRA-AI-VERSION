@@ -1,11 +1,12 @@
 :root {
-  --bg-color: #0d1117;
-  --panel-bg: rgba(22, 27, 34, 0.8);
-  --accent-color: #58a6ff;
+  --bg-color: #000a0f;
+  --panel-bg: rgba(0, 20, 30, 0.6);
+  --accent-color: #00e5ff;
   --text-color: #c9d1d9;
   --success-color: #3fb950;
   --error-color: #f85149;
-  --border-color: #30363d;
+  --border-color: rgba(0, 229, 255, 0.2);
+  --cyan-glow: rgba(0, 229, 255, 0.3);
 }
 
 body {
@@ -15,32 +16,43 @@ body {
   color: var(--text-color);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   overflow: hidden;
+  background-image: 
+    radial-gradient(circle at 20% 30%, rgba(0, 229, 255, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(0, 229, 255, 0.05) 0%, transparent 50%);
 }
 
 .container {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: 20px;
+  padding: 0;
   box-sizing: border-box;
-  background: radial-gradient(circle at top right, rgba(88, 166, 255, 0.05), transparent);
+  overflow: hidden;
+  position: relative;
 }
 
-header {
+.hud-overlay {
+  position: absolute;
+  inset: 0;
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 10px;
+  padding: 100px 40px;
+  pointer-events: none; /* Allow clicks to pass through to the background if needed, but panels override this */
+  z-index: 10;
 }
 
-h1 {
-  margin: 0;
-  font-weight: 300;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--accent-color);
+.side-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 320px;
+  pointer-events: all;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+}
+
+.side-panels:hover {
+  opacity: 1;
 }
 
 .status {
@@ -62,23 +74,20 @@ h1 {
   border: 1px solid var(--error-color);
 }
 
-main {
-  flex: 1;
-  display: flex;
-  gap: 20px;
-  overflow: hidden;
-}
-
 .console-panel {
-  flex: 2;
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
   border-radius: 12px;
-  padding: 20px;
+  padding: 15px;
   display: flex;
   flex-direction: column;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.mini-console {
+  max-height: 200px;
 }
 
 .recent-works-panel {
@@ -157,6 +166,18 @@ main {
   margin-bottom: 10px;
   font-family: 'Fira Code', monospace;
   font-size: 0.9rem;
+}
+
+.event-item.minimal {
+  font-size: 0.7rem;
+  padding: 5px;
+  background: transparent;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+}
+
+.event-item.minimal pre {
+  margin: 0;
+  color: var(--accent-color);
 }
 
 .event-ts {
@@ -308,16 +329,8 @@ button {
 }
 
 @media (min-width: 1200px) {
-  main {
+  .hud-overlay {
     flex-direction: row;
-  }
-  
-  .side-panels {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    overflow-y: auto;
   }
 }
 .privacy-dashboard {
