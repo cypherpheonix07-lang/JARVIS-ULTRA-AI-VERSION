@@ -19,7 +19,7 @@ llm:
   backend: openrouter
   provider: openrouter
   api_key: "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"
-  model: "google/gemini-2.0-flash-001"
+  model: "anthropic/claude-3.5-sonnet"
   model_path: ./models/llm/ggml-model-q4.bin
 plugins:
   allow_remote_plugins: false
@@ -28,3 +28,10 @@ security:
   encryption_method: AES-GCM
 privacy:
   telemetry: false
+
+ide:
+  name: "Google Antigravity"
+  cli_command: "antigravity"      # change to actual CLI if exists
+  exe_path: ""                    # or "C:\\Program Files\\Antigravity\\antigravity.exe"
+  open_url: "http://localhost:5173"  # Defaulting to UI port
+  open_args: "--open"             # optional args appended to path

@@ -4,6 +4,7 @@ import GestureVisualizer from './components/GestureVisualizer'
 import PrivacyDashboard from './components/PrivacyDashboard'
 import IronHud from './components/IronHud'
 import ChatPanel from './components/ChatPanel'
+import ConfirmPanel from './components/ConfirmPanel'
 import { useJarvisSocket } from './hooks/useJarvisSocket'
 
 type EventMsg = { [k: string]: any }
@@ -21,6 +22,7 @@ export default function App() {
   return (
     <div className="container">
       <IronHud />
+      <ConfirmPanel />
       <main className="hud-overlay">
         <div className="side-panels left-panels">
           <RecentWorksPanel />

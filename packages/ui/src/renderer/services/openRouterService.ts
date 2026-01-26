@@ -17,7 +17,7 @@ PROTOCOL: Do NOT use 'as an AI'. Be brief. Data first, then analysis. Be proacti
 export async function getCloudResponse(userMessage: string) {
   try {
     const completion = await openRouter.chat.send({
-      model: 'google/gemini-2.0-flash-001',
+      model: 'anthropic/claude-3.5-sonnet',
       messages: [
         {
           role: 'system',
@@ -28,6 +28,8 @@ export async function getCloudResponse(userMessage: string) {
           content: userMessage,
         },
       ],
+      temperature: 0.2,
+      top_p: 0.9,
       stream: false,
     });
 

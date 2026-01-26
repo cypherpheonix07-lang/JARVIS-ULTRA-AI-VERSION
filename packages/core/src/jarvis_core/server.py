@@ -30,6 +30,11 @@ from jarvis_core.wakeword.manager import WakeManager, WakeState
 from jarvis_core.skills.links_bridge import LinksBridge
 from jarvis_core.utils.paths import REPO_ROOT
 
+from jarvis_core.ai_brain.cognition.brain import JarvisBrain
+from jarvis_core.ai_brain.cognition.schemas import JarvisAction
+from jarvis_core.execution_layer.task_orchestrator.executor import ActionExecutor
+from jarvis_core.execution_layer.task_orchestrator import action_confirm
+
 app = FastAPI(title="UltraJarvis Advanced Backend")
 
 # CORS config
@@ -59,6 +64,7 @@ else:
 tts = tts_manager.TTSManager()
 memory = recent_projects.RecentProjects()
 links_bridge = LinksBridge() # Unified Hardware Bridge
+brain = JarvisBrain()
 
 # Gesture Data Store
 GESTURE_DATA_DIR = REPO_ROOT / "data" / "gestures"
@@ -138,31 +144,59 @@ async def broadcast_event(evt: dict):
         except Exception:
             clients.remove(ws)
 
-# Endpoints
-@app.get('/health')
-async def health():
-    health_status = {
-        "wakeword": True, 
-        "llm": llm.is_loaded,
-        "storage": os.access(".", os.W_OK),
-        "wake_state": wake_manager.state.value
-    }
-    return {"ok": all(health_status.values()), "services": health_status}
-
-@app.post('/privacy/wipe')
-async def post_wipe_data(req: WipeRequest, background_tasks: BackgroundTasks):
-    if req.confirm_phrase != privacy.DEFAULT_CONFIRMATION:
-        raise HTTPException(status_code=400, detail="confirmation phrase mismatch")
-    background_tasks.add_task(privacy.wipe_all, req.confirm_phrase)
-    return {"accepted": True, "message": "wipe scheduled"}
-
-@app.get('/api/data_files')
-async def api_data_files(limit: int = 100, offset: int = 0):
+@app.post('/event')
+async def handle_jarvis_event(event: dict, background_tasks: BackgroundTasks):
+    """
+    Main event entry point for agentic intent resolution.
+    """
+    # Ask brain for decision
+    decision = await brain.decide(event)
     try:
-        files = privacy.list_data_files()
+        action = JarvisAction(**decision)
     except Exception:
-        files = []
-    return {"files": files[offset:offset+limit]}
+        # return raw decision for debugging
+        await broadcast_event({"evt":"decision_raw","payload":decision})
+        return {"status":"error","detail":"invalid action schema"}
+
+    # If action requires confirmation OR low confidence, create pending
+    confirm_required = decision.get("confirm_required", False) or (action.confidence < 0.75)
+    if confirm_required:
+        aid = action_confirm.create_pending(action.dict(), reason="low_confidence" if action.confidence < 0.75 else "explicit")
+        # prompt user via TTS + UI
+        prompt = action.say or f"Action requires confirmation: {action.action}. Say confirm to proceed or cancel to abort."
+        tts.speak(prompt)
+        # broadcast pending action to UI
+        asyncio.create_task(broadcast_event({"evt":"action_pending","id":aid,"action":action.dict(),"prompt":prompt}))
+        return {"status":"confirmation_required","id":aid}
+
+    # otherwise execute safe actions via centralized executor
+    executor = ActionExecutor()
+    executor.execute(action.dict())
+    
+    return {"status":"ok","executed": action.action}
+
+@app.post('/action/confirm')
+async def confirm_action(payload: dict):
+    """
+    payload: {"id": "<pending-id>", "confirm": true}
+    """
+    aid = payload.get("id")
+    confirm = payload.get("confirm", True)
+    pending = action_confirm.pop_pending(aid)
+    if not pending:
+        raise HTTPException(status_code=404, detail="pending action not found")
+    
+    action_data = pending["action"]
+    if not confirm:
+        await broadcast_event({"evt":"action_cancelled","id":aid,"action":action_data})
+        tts.speak("Action cancelled.")
+        return {"status":"cancelled"}
+    
+    # execute the action via centralized executor
+    executor = ActionExecutor()
+    executor.execute(action_data)
+    
+    return {"status":"executed"}
 
 @app.post('/demo/event')
 async def demo_event(payload: dict):
@@ -174,8 +208,8 @@ async def demo_event(payload: dict):
         if wake_manager.on_transcription(text):
             # If transcription was a command in LISTENING state
             if wake_manager.state == WakeState.BUSY:
-                success = ide_manager.route_ide_command(text)
-                await broadcast_event({"type": "command_exec", "command": text, "success": success})
+                # Trigger agentic event flow instead of legacy hardcoded blocks
+                asyncio.create_task(handle_jarvis_event({"source":"audio", "type":"speech", "text":text}, None))
                 wake_manager.finish_command()
                 METRICS["wake_confirmations"] += 1
 
