@@ -1,0 +1,11 @@
+SpeechRecognition
+openai==0.28.1
+gTTS
+playsound==1.2.2
+vosk
+pyaudio
+pywin32
+transformers
+safetensors
+python_speech_features
+scipy

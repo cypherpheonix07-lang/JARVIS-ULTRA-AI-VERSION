@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  jarvis:
+    build: .
+    container_name: jarvis-ai-assistant
+    volumes:
+      - .:/app
+    stdin_open: true
+    tty: true
+    # Uncomment below if you want to access microphone/audio (requires privileged mode)
+    # privileged: true
+    # devices:
+    #   - /dev/snd:/dev/snd
